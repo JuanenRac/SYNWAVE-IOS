@@ -45,6 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Technik | Swift, SwiftUI |
 | Ziel | iPhone und iPad |
 | Lizenz | GPL-3.0-or-later |
+| Tests | 44 (`swift test`) |
 
 ## 📡 Worum es geht
 
