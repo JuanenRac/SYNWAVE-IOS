@@ -3,7 +3,8 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 // GPL-3.0-or-later - see LICENSE
 // =============================================================================
-// What lasts for one run of the application: the saved servers, the theme, the account and the question to the server.
+// What lasts for one run of the application: the saved servers, the theme, the account, the station pages and the
+// question to the server.
 
 import SwiftUI
 import SynwaveCore
@@ -22,18 +23,61 @@ final class AppModel: ObservableObject {
 
     let strings = Strings(languageCode(Locale.preferredLanguages))
     let account: AccountController
+    let station: StationController
+    /// Whether the person asked for notices of new alarms.
+    @Published private(set) var notify: Bool
+    private var newAlarms = NewAlarms()
     private let http = Http()
     private let defaults = UserDefaults.standard
 
     init() {
         book = UserDefaults.standard.string(forKey: "book").flatMap(ProfileBook.decode) ?? ProfileBook()
         themeSetting = themeChoice(UserDefaults.standard.string(forKey: "theme"))
-        account = AccountController(api: SynwaveApi(Http()), vault: CredentialVault(KeychainStore()))
+        notify = UserDefaults.standard.bool(forKey: "alarm_notices")
+        let account = AccountController(api: SynwaveApi(Http()), vault: CredentialVault(KeychainStore()))
+        self.account = account
+        station = StationController(api: ServerStationApi(Http()), clock: monotonicSeconds, expired: { account.drop() })
     }
 
     var settings: ServerSettings { settingsOf(book.current) }
     var places: [Endpoint] { endpoints(settings) }
     var view: LinkView { tracker.view(configured: !places.isEmpty, now: now) }
+
+    /// Where the station pages ask: the signed in account, or else the address that last answered with the typed token,
+    /// which only reads.
+    var access: Access? {
+        let list = places
+        let used = list.first { $0.path == view.path } ?? list.first
+        return accessOf(account.session, token: token, fallback: used?.target)
+    }
+
+    func setNotify(_ on: Bool) {
+        notify = on
+        defaults.set(on, forKey: "alarm_notices")
+    }
+
+    /// Runs while a station page is on the screen.
+    func watch(_ topic: StationTopic) async {
+        while !Task.isCancelled {
+            station.use(access)
+            await station.refresh(topic)
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+        }
+    }
+
+    /// Runs while the application is on screen; it reads only the alarms, and only when notices were asked for.
+    func watchNotices() async {
+        while !Task.isCancelled {
+            if notify {
+                station.use(access)
+                await station.watchAlarms()
+                for alarm in newAlarms.take(read: station.alarmsRead, alarms: station.alarms) {
+                    showAlarmNotice(alarm, title: strings["notice_title"])
+                }
+            }
+            try? await Task.sleep(nanoseconds: 10_000_000_000)
+        }
+    }
 
     func save(_ changed: ProfileBook) {
         defaults.set(changed.encode(), forKey: "book")

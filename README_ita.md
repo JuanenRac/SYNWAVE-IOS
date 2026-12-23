@@ -62,7 +62,7 @@ SYNWAVE è un progetto di trasmettitore ed eccitatore digitale FM (87-108 MHz) e
 
 ## 🔧 Cosa c'è oggi
 
-Un'app SwiftUI e il pacchetto Swift `SynwaveCore` con le sue regole: server salvati, stato del collegamento e di una richiesta di silenziamento RF, accesso con i ruoli del server, i temi di SYNWAVE e otto lingue. I test unitari girano su macOS e l'app viene compilata per il simulatore iPhone in GitHub Actions; un flusso manuale la compila senza firma. Nulla è stato provato su un iPhone o su hardware SYNWAVE.
+Un'app SwiftUI e il pacchetto Swift `SynwaveCore` con le sue regole: server salvati, stato del collegamento e di una richiesta di silenziamento RF, accesso con i ruoli del server, i temi di SYNWAVE e otto lingue. Ha le pagine di stato, programmazione, allarmi, impostazioni, sistema, aggiornamenti e backup, con le stesse conferme dell'app Android, e avvisa sul telefono dei nuovi allarmi mentre è aperta. I test unitari girano su macOS e l'app viene compilata per il simulatore iPhone in GitHub Actions; un flusso manuale la compila senza firma. Nulla è stato provato su un iPhone o su hardware SYNWAVE.
 
 ## 📊 Stato del progetto
 

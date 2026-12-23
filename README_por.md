@@ -62,7 +62,7 @@ O SYNWAVE é um projeto de emissor e excitador digital FM (87-108 MHz) e DAB (17
 
 ## 🔧 O que existe hoje
 
-Uma aplicação SwiftUI e o pacote Swift `SynwaveCore` com as suas regras: servidores guardados, o estado da ligação e de um pedido de silêncio de RF, início de sessão com as funções do servidor, os temas do SYNWAVE e oito idiomas. Os testes unitários correm em macOS e a aplicação é compilada para o simulador de iPhone no GitHub Actions; um fluxo manual compila-a sem assinatura. Nada foi experimentado num iPhone nem em hardware SYNWAVE.
+Uma aplicação SwiftUI e o pacote Swift `SynwaveCore` com as suas regras: servidores guardados, o estado da ligação e de um pedido de silêncio de RF, início de sessão com as funções do servidor, os temas do SYNWAVE e oito idiomas. Tem as páginas de estado, programação, alarmes, definições, sistema, atualizações e cópia de segurança, com as mesmas confirmações que a aplicação Android, e avisa no telemóvel de novos alarmes enquanto está aberta. Os testes unitários correm em macOS e a aplicação é compilada para o simulador de iPhone no GitHub Actions; um fluxo manual compila-a sem assinatura. Nada foi experimentado num iPhone nem em hardware SYNWAVE.
 
 ## 📊 Estado do projeto
 

@@ -186,9 +186,23 @@ private struct MainMenu: View {
 
     var body: some View {
         let strings = model.strings
+        let session = account.session
+        // With a typed token the station can be read; an auditor has only the audit, which is on the system page.
+        let topics: [StationTopic] = session?.role == auditorRole ? [.system] : [.station, .programme, .alarms, .settings, .system]
         VStack(spacing: 8) {
-            if let session = account.session { Text(strings("signed_in_as", session.name, strings[roleKey(session.role)])) }
-            Button(strings[account.session == nil ? "sign_in" : "account"]) { open(.account) }.buttonStyle(OutlineButton())
+            if let session { Text(strings("signed_in_as", session.name, strings[roleKey(session.role)])) }
+            if model.access != nil {
+                ForEach(topics, id: \.self) { topic in
+                    Button(strings[stationKey(topic)]) { open(.station(topic)) }.buttonStyle(OutlineButton())
+                }
+            }
+            Button(strings[session == nil ? "sign_in" : "account"]) { open(.account) }.buttonStyle(OutlineButton())
+            if account.rights.contains(.seeUpdates) {
+                Button(strings["updates"]) { open(.updates) }.buttonStyle(OutlineButton())
+            }
+            if account.rights.contains(.backup) {
+                Button(strings["backup"]) { open(.backup) }.buttonStyle(OutlineButton())
+            }
             HStack {
                 Button(strings["help"]) { open(.help) }
                 Button(strings["about"]) { open(.about) }

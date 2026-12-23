@@ -7,7 +7,7 @@
 import SwiftUI
 import SynwaveCore
 
-enum Page: Hashable { case account, help, about }
+enum Page: Hashable { case account, updates, backup, help, about, station(StationTopic) }
 
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
@@ -33,6 +33,9 @@ struct RootView: View {
         .task(id: phase == .active) {
             if phase == .active { await model.watchLink() }
         }
+        .task(id: phase == .active) {
+            if phase == .active { await model.watchNotices() }
+        }
     }
 }
 
@@ -51,6 +54,17 @@ private extension View {
     }
 }
 
+/// The language key of the title of a station page.
+func stationKey(_ topic: StationTopic) -> String {
+    switch topic {
+    case .station: return "page_status"
+    case .programme: return "page_programme"
+    case .alarms: return "page_alarms"
+    case .settings: return "page_settings"
+    case .system: return "page_system"
+    }
+}
+
 /// Every page but the first one.
 struct SubPage: View {
     @EnvironmentObject private var model: AppModel
@@ -61,6 +75,9 @@ struct SubPage: View {
     private var title: String {
         switch page {
         case .account: return model.strings["account"]
+        case .updates: return model.strings["updates"]
+        case .backup: return model.strings["backup"]
+        case .station(let topic): return model.strings[stationKey(topic)]
         case .help: return model.strings["help"]
         case .about: return model.strings["about"]
         }
@@ -73,6 +90,9 @@ struct SubPage: View {
             if account.busy { Para(model.strings["working"]) }
             switch page {
             case .account: AccountPage()
+            case .updates: UpdatesPage()
+            case .backup: BackupPage()
+            case .station(let topic): StationPage(topic: topic)
             case .help: HelpPage()
             case .about: AboutPage()
             }

@@ -81,7 +81,7 @@ struct HelpPage: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        ForEach(["help_connect", "help_sign_in", "help_roles", "help_rf"], id: \.self) { key in Para(model.strings[key]) }
+        ForEach(["help_connect", "help_sign_in", "help_roles", "help_updates", "help_backup", "help_station", "help_rf"], id: \.self) { key in Para(model.strings[key]) }
     }
 }
 

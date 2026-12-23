@@ -62,7 +62,7 @@ Sie ist ein Client von SYNWAVE-SERVER ohne Zugriff auf Hardwarebusse. Sie verwen
 
 ## 🔧 Was heute vorhanden ist
 
-Eine SwiftUI-App und das Swift-Paket `SynwaveCore` mit ihren Regeln: gespeicherte Server, der Zustand der Verbindung und einer Stummschaltanforderung, Anmeldung mit den Rollen des Servers, die Themes von SYNWAVE und acht Sprachen. Die Unit-Tests laufen unter macOS und die App wird in GitHub Actions für den iPhone-Simulator gebaut; ein manueller Workflow baut sie unsigniert. Nichts wurde auf einem iPhone oder auf SYNWAVE-Hardware erprobt.
+Eine SwiftUI-App und das Swift-Paket `SynwaveCore` mit ihren Regeln: gespeicherte Server, der Zustand der Verbindung und einer Stummschaltanforderung, Anmeldung mit den Rollen des Servers, die Themes von SYNWAVE und acht Sprachen. Sie hat die Seiten Status, Programm, Alarme, Einstellungen, System, Aktualisierungen und Sicherung mit denselben Bestätigungen wie die Android-App und meldet neue Alarme auf dem Telefon, solange sie geöffnet ist. Die Unit-Tests laufen unter macOS und die App wird in GitHub Actions für den iPhone-Simulator gebaut; ein manueller Workflow baut sie unsigniert. Nichts wurde auf einem iPhone oder auf SYNWAVE-Hardware erprobt.
 
 ## 📊 Projektstatus
 

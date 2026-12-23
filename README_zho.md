@@ -62,7 +62,7 @@ SYNWAVE 是一个数字 FM（87-108 MHz）与 DAB（174-230 MHz）发射机/激�
 
 ## 🔧 当前内容
 
-一个 SwiftUI 应用以及包含其规则的 Swift 包 `SynwaveCore`：已保存的服务器、连接状态和射频静音请求状态、按服务器角色登录、SYNWAVE 主题和八种语言。单元测试在 macOS 上运行，应用在 GitHub Actions 中为 iPhone 模拟器构建，另有手动工作流生成未签名版本。尚未在 iPhone 或 SYNWAVE 硬件上试用过任何功能。
+一个 SwiftUI 应用以及包含其规则的 Swift 包 `SynwaveCore`：已保存的服务器、连接状态和射频静音请求状态、按服务器角色登录、SYNWAVE 主题和八种语言。包含状态、节目、告警、设置、系统、更新和备份页面，确认步骤与 Android 版相同；应用打开时会在手机上通知新告警。单元测试在 macOS 上运行，应用在 GitHub Actions 中为 iPhone 模拟器构建，另有手动工作流生成未签名版本。尚未在 iPhone 或 SYNWAVE 硬件上试用过任何功能。
 
 ## 📊 项目状态
 

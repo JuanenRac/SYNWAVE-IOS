@@ -62,7 +62,7 @@ C'est un client de SYNWAVE-SERVER sans accès aux bus matériels. Elle n'utilise
 
 ## 🔧 Ce qui existe aujourd'hui
 
-Une application SwiftUI et le paquet Swift `SynwaveCore` qui porte ses règles : serveurs enregistrés, état de la liaison et d'une demande de coupure RF, connexion avec les rôles du serveur, thèmes de SYNWAVE et huit langues. Les tests unitaires s'exécutent sous macOS et l'application est compilée pour le simulateur iPhone dans GitHub Actions ; un flux manuel la compile sans signature. Rien n'a été essayé sur un iPhone ni sur du matériel SYNWAVE.
+Une application SwiftUI et le paquet Swift `SynwaveCore` qui porte ses règles : serveurs enregistrés, état de la liaison et d'une demande de coupure RF, connexion avec les rôles du serveur, thèmes de SYNWAVE et huit langues. Elle a les pages d'état, de programme, d'alarmes, de réglages, de système, de mises à jour et de sauvegarde, avec les mêmes confirmations que l'application Android, et signale les nouvelles alarmes sur le téléphone tant qu'elle est ouverte. Les tests unitaires s'exécutent sous macOS et l'application est compilée pour le simulateur iPhone dans GitHub Actions ; un flux manuel la compile sans signature. Rien n'a été essayé sur un iPhone ni sur du matériel SYNWAVE.
 
 ## 📊 État du projet
 

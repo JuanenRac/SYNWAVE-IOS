@@ -5,16 +5,22 @@
 // =============================================================================
 
 import SwiftUI
+import UserNotifications
 
 @main
 struct SynwaveApp: App {
     @StateObject private var model = AppModel()
+
+    init() {
+        UNUserNotificationCenter.current().delegate = NoticePresenter.shared
+    }
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(model)
                 .environmentObject(model.account)
+                .environmentObject(model.station)
         }
     }
 }
