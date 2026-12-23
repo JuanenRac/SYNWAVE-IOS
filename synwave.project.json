@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "ecosystem": "SYNWAVE",
+  "name": "SYNWAVE-IOS",
+  "version": "0.0.1",
+  "role": "Supervision and control from an iPhone",
+  "stack": "Swift, SwiftUI",
+  "technologies": [
+    "Swift",
+    "SwiftUI",
+    "iOS"
+  ],
+  "deployment_target": "iPhone and iPad",
+  "maturity": "scaffolding",
+  "evidence": "none",
+  "hardware_bound": false,
+  "family": "Clients",
+  "parent": "SYNWAVE-CORE",
+  "native_version": "0.0.1",
+  "build": "swift test",
+  "notes": "Port of SYNWAVE-ANDROID over HTTPS only, in eight languages, with unit tests run on macOS and a build for the iPhone simulator. Not tried on an iPhone or on SYNWAVE hardware."
+}
