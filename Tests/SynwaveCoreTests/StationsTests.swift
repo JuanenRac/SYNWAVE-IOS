@@ -78,6 +78,23 @@ final class StationsTests: XCTestCase {
         XCTAssertEqual(meterFill(3), 1)
     }
 
+    func testAMeterDrawsOnlyARecentLevel() throws {
+        let stations = try XCTUnwrap(stationsOf(try XCTUnwrap(JSON.parse(report))).report).stations
+        XCTAssertEqual(shownLevels(stations[0], fresh: true)?.peakLeft, -6.5)
+        XCTAssertNil(shownLevels(stations[0], fresh: false))
+        XCTAssertNil(shownLevels(stations[1], fresh: true))
+    }
+
+    func testThePeakStaysAMomentAndThenFalls() {
+        var hold = PeakHold()
+        XCTAssertEqual(hold.next(-6, at: 0), -6)
+        XCTAssertEqual(hold.next(-30, at: 1), -6)
+        XCTAssertEqual(hold.next(-30, at: 2) ?? 0, -16, accuracy: 0.001)
+        XCTAssertEqual(hold.next(-30, at: 9), -30)
+        XCTAssertEqual(hold.next(-3, at: 9.1), -3)
+        XCTAssertNil(hold.next(nil, at: 9.2))
+    }
+
     func testThePageOnlyReadsAndTellsWhatItCannot() async {
         let station = await controller()
         XCTAssertEqual(station.stations?.report?.stations.count, 2)

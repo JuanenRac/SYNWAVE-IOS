@@ -16,22 +16,20 @@ private let alarmKeys = [
 ]
 private let severityKeys = ["INFO": "sev_info", "WARNING": "sev_warning", "ERROR": "sev_error", "CRITICAL": "sev_critical"]
 
-/// One channel: a bar for the RMS level and the numbers beside it.
-private struct Meter: View {
-    @EnvironmentObject private var model: AppModel
-    let name: String
-    let peak: Double?
-    let rms: Double?
+/// A framed block of the page with its title in the accent of the theme.
+private struct Panel<Content: View>: View {
+    @Environment(\.theme) private var theme
+    let title: String
+    @ViewBuilder let content: Content
 
     var body: some View {
-        let number = { (value: Double?) in value.map { String(format: "%.0f", locale: .current, $0) } ?? "—" }
-        let words = peak == nil && rms == nil ? model.strings["stations_no_level"] : model.strings("stations_level", number(peak), number(rms))
-        HStack(spacing: 8) {
-            Text(name)
-            // The numbers beside it say the same, so the bar is not read out twice.
-            ProgressView(value: meterFill(rms)).accessibilityHidden(true)
-            Text(words).font(.caption)
+        VStack(alignment: .leading, spacing: 8) {
+            Para(title).font(.headline).foregroundColor(Color(rgb: theme.accent)).accessibilityAddTraits(.isHeader)
+            content
         }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color(rgb: theme.surface)))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(rgb: theme.line)))
     }
 }
 
@@ -65,8 +63,17 @@ struct StationsBody: View {
     @ViewBuilder private func list(_ report: StationsReport) -> some View {
         let strings = model.strings
         // Read here, so that a reading that gets old is shown as old also when nothing arrives.
-        if model.now >= 0 && !station.stationsFresh() && !station.stationsSilent { Warning(strings["data_old"]) }
+        let fresh = model.now >= 0 && station.stationsFresh()
+        if !fresh && !station.stationsSilent { Warning(strings["data_old"]) }
         if station.listenFailed { Warning(strings["stations_listen_failed"]) }
+
+        // The station being heard has its meters at the top, with the levels the server reports.
+        if let one = report.stations.first(where: { $0.id == station.listening }) {
+            Panel(title: strings("stations_playing", one.name)) {
+                Meters(levels: shownLevels(one, fresh: fresh), at: station.stationsAt ?? 0).id(one.id)
+                Button(strings["stations_stop_listen"]) { station.listen(one.id) }.buttonStyle(OutlineButton())
+            }
+        }
 
         Heading(strings["stations_ensemble"])
         Para("\(report.ensembleLabel) (\(report.ensembleId))")
@@ -84,23 +91,23 @@ struct StationsBody: View {
         }
 
         if report.stations.isEmpty { Para(strings["stations_none"]) }
-        ForEach(report.stations) { one in card(one) }
+        ForEach(report.stations) { one in card(one, fresh: fresh) }
     }
 
-    @ViewBuilder private func card(_ one: StreamStation) -> some View {
+    @ViewBuilder private func card(_ one: StreamStation, fresh: Bool) -> some View {
         let strings = model.strings
-        Heading(one.name)
-        Para(strings["stations_source"] + ": " + words(sourceKeys, one.source))
-        Meter(name: strings["stations_left"], peak: one.levels?.peakLeft, rms: one.levels?.rmsLeft)
-        Meter(name: strings["stations_right"], peak: one.levels?.peakRight, rms: one.levels?.rmsRight)
-        Para(strings["stations_stream_title"] + ": " + (one.title.isEmpty ? "—" : one.title))
-        Para(strings["stations_dls"] + ": " + (one.dls.isEmpty ? "—" : one.dls))
-        ForEach(Array(one.alarms.enumerated()), id: \.offset) { _, alarm in Warning(words(alarmKeys, alarm.code)) }
-        Para("\(one.label) · \(one.serviceId) · \(one.bitrateKbps ?? "—") kbit/s").font(.caption)
-        let heard = station.listening == one.id
-        Button(strings[heard ? "stations_stop_listen" : "stations_listen"]) { station.listen(one.id) }
-            .buttonStyle(OutlineButton())
-            .disabled(!heard && one.source == "off")
+        Panel(title: one.name) {
+            Para(strings["stations_source"] + ": " + words(sourceKeys, one.source))
+            Meters(levels: shownLevels(one, fresh: fresh), at: station.stationsAt ?? 0)
+            Para(strings["stations_stream_title"] + ": " + (one.title.isEmpty ? "—" : one.title))
+            Para(strings["stations_dls"] + ": " + (one.dls.isEmpty ? "—" : one.dls))
+            ForEach(Array(one.alarms.enumerated()), id: \.offset) { _, alarm in Warning(words(alarmKeys, alarm.code)) }
+            Para("\(one.label) · \(one.serviceId) · \(one.bitrateKbps ?? "—") kbit/s").font(.caption)
+            let heard = station.listening == one.id
+            Button(strings[heard ? "stations_stop_listen" : "stations_listen"]) { station.listen(one.id) }
+                .buttonStyle(OutlineButton())
+                .disabled(!heard && one.source == "off")
+        }
     }
 
     /// A code of the service in words; one this version does not know is shown as it is.

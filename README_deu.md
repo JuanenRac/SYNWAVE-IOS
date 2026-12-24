@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Technik | Swift, SwiftUI |
 | Ziel | iPhone und iPad |
 | Lizenz | GPL-3.0-or-later |
-| Tests | 58 (`swift test`) |
+| Tests | 64 (`swift test`) |
 
 ## 📡 Worum es geht
 
@@ -63,7 +63,7 @@ Sie ist ein Client von SYNWAVE-SERVER ohne Zugriff auf Hardwarebusse. Sie verwen
 
 ## 🔧 Was heute vorhanden ist
 
-Eine SwiftUI-App und das Swift-Paket `SynwaveCore` mit ihren Regeln: gespeicherte Server, der Zustand der Verbindung und einer Stummschaltanforderung, Anmeldung mit den Rollen des Servers, die Themes von SYNWAVE und acht Sprachen. Sie hat die Seiten Status, Programm, Alarme, Einstellungen, System, Aktualisierungen und Sicherung mit denselben Bestätigungen wie die Android-App und meldet neue Alarme auf dem Telefon, solange sie geöffnet ist. Nur die Seite Sendebetrieb führt zu einer Aussendung: erst scharfschalten, dann senden, zwei bestätigte Befehle der Rolle Bediener, auf einem Server mit aktiviertem Scharfschalten (heute nur mit simuliertem Überwacher); keiner davon wird von selbst erneut gesendet, und eine Stopp-Taste ohne Rückfrage bleibt sichtbar. Die Unit-Tests laufen unter macOS und die App wird in GitHub Actions für den iPhone-Simulator gebaut; ein manueller Workflow baut sie unsigniert. Nichts wurde auf einem iPhone oder auf SYNWAVE-Hardware erprobt.
+Eine SwiftUI-App und das Swift-Paket `SynwaveCore` mit ihren Regeln: gespeicherte Server, der Zustand der Verbindung und einer Stummschaltanforderung, Anmeldung mit den Rollen des Servers, die Themes von SYNWAVE und acht Sprachen. Sie hat die Seiten Status, Programm, Alarme, Einstellungen, System, Aktualisierungen und Sicherung mit denselben Bestätigungen wie die Android-App und meldet neue Alarme auf dem Telefon, solange sie geöffnet ist. Nur die Seite Sendebetrieb führt zu einer Aussendung: erst scharfschalten, dann senden, zwei bestätigte Befehle der Rolle Bediener, auf einem Server mit aktiviertem Scharfschalten (heute nur mit simuliertem Überwacher); keiner davon wird von selbst erneut gesendet, und eine Stopp-Taste ohne Rückfrage bleibt sichtbar. Die Unit-Tests laufen unter macOS und die App wird in GitHub Actions für den iPhone-Simulator gebaut; ein manueller Workflow baut sie unsigniert. Nichts wurde auf einem iPhone oder auf SYNWAVE-Hardware erprobt. Eine Seite für DAB+-Sender zeigt jeden Streaming-Sender des Servers mit Quelle, Texten, Pegelanzeigen und Alarmen und spielt einen auf dem Telefon, solange die Seite geöffnet ist; Sender werden in SYNWAVE-STUDIO angelegt und geändert.
 
 ## 📊 Projektstatus
 

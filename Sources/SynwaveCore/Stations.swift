@@ -96,8 +96,43 @@ public func stationsOf(_ data: JSON) -> StationsView {
     return StationsView(enabled: data["enabled"].flag, report: report)
 }
 
+/// The levels a meter may draw: none once the reading has stopped arriving, so an old one is never shown as live.
+public func shownLevels(_ station: StreamStation, fresh: Bool) -> Levels? { fresh ? station.levels : nil }
+
 /// The bottom of the level meters.
 public let meterFloorDb = -60.0
+
+/// From here up a meter turns amber, and from here up red, as in SYNWAVE-STUDIO.
+public let meterAmberDb = -18.0
+public let meterRedDb = -6.0
+
+/// The numbers under the meters.
+public let meterMarks = [-60, -40, -18, -6, 0]
+
+private let holdSeconds = 1.5
+private let fallDbPerSecond = 20.0
+
+/// The highest recent peak: it stays for a moment and then falls. No level, no mark.
+public struct PeakHold: Sendable {
+    private var held: Double?
+    private var since: TimeInterval = 0
+
+    public init() {}
+
+    public mutating func next(_ peak: Double?, at: TimeInterval) -> Double? {
+        guard let peak else {
+            held = nil
+            return nil
+        }
+        if let held {
+            let old = held - fallDbPerSecond * max(0, at - since - holdSeconds)
+            if peak < old { return old }
+        }
+        held = peak
+        since = at
+        return peak
+    }
+}
 
 /// Where a level stands on a meter, from 0 to 1.
 public func meterFill(_ db: Double?) -> Double {
