@@ -148,6 +148,8 @@
  "help_station": "Une fois connecté : état, programme (audio, DAB, RDS et grille), alarmes, réglages et système. Chaque rôle ne voit que ce que le serveur autorise et chaque ordre demande confirmation.",
  "help_updates": "Les mises à jour n'apparaissent que pour les rôles autorisés et ne font que ce que le serveur a activé. Rien n'est installé sans votre confirmation.",
  "hide_secret": "Masquer",
+ "holdover_renew": "Renouveler le délai (FM seule)",
+ "holdover_renew_confirm": "Commencer un nouveau délai sans référence ? FM seule. Cela n'arme et n'émet rien. Refusé tant que le DAB est activé.",
  "install": "Installer",
  "install_again": "Confirmez de nouveau : installer {1} {2}. L'émetteur reste coupé ensuite.",
  "install_confirm": "Installer {1} {2} ? Le serveur redémarre pendant l'opération.",

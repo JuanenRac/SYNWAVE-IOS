@@ -130,6 +130,13 @@ private struct StatusBody: View {
                         line(strings, "blockers", state.blockers.map { said(strings, "cond", $0) }.joined(separator: ", "))
                     }
                 }
+                if fresh && state.referenceLost && station.may(Permission.arm) {
+                    Button(strings["holdover_renew"]) {
+                        question = Question(text: strings["holdover_renew_confirm"], yes: { Task { await station.renewHoldover() } })
+                    }
+                    .buttonStyle(OutlineButton())
+                    .disabled(station.busy)
+                }
                 if station.may(Permission.inhibit) {
                     Button(strings["ask_mute"]) {
                         question = Question(text: strings["ask_mute_confirm"], yes: { Task { await station.requestMute() } })

@@ -148,6 +148,8 @@
  "help_station": "Nach der Anmeldung: Status, Programm (Audio, DAB, RDS und Sendeplan), Alarme, Einstellungen und System. Jede Rolle sieht nur, was der Server erlaubt, und jeder Befehl fragt vorher nach.",
  "help_updates": "Aktualisierungen erscheinen nur für berechtigte Rollen und tun nur, was der Server freigeschaltet hat. Nichts wird ohne Bestätigung installiert.",
  "hide_secret": "Verbergen",
+ "holdover_renew": "Frist erneuern (nur FM)",
+ "holdover_renew_confirm": "Eine neue Frist ohne Referenz beginnen? Nur FM. Es wird nichts scharfgeschaltet und nichts gesendet. Bei eingeschaltetem DAB wird abgelehnt.",
  "install": "Installieren",
  "install_again": "Noch einmal bestätigen: {1} {2} installieren. Der Sender bleibt danach stummgeschaltet.",
  "install_confirm": "{1} {2} installieren? Der Server startet dabei neu.",

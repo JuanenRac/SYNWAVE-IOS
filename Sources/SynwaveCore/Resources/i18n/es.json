@@ -148,6 +148,8 @@
  "help_station": "Con la sesión iniciada: estado, programación (audio, DAB, RDS y parrilla), alarmas, ajustes y sistema. Cada rol ve solo lo que el servidor le permite y cada orden pide confirmación.",
  "help_updates": "Las actualizaciones solo aparecen para los roles que pueden usarlas y solo hacen lo que el servidor tenga activado. Nada se instala sin tu confirmación.",
  "hide_secret": "Ocultar",
+ "holdover_renew": "Renovar el plazo (solo FM)",
+ "holdover_renew_confirm": "¿Empezar un nuevo plazo sin referencia? Solo FM. No arma ni emite nada. Se rechaza con DAB activado.",
  "install": "Instalar",
  "install_again": "Confirma otra vez: instalar {1} {2}. El transmisor sigue silenciado después.",
  "install_confirm": "¿Instalar {1} {2}? El servidor se reinicia al hacerlo.",

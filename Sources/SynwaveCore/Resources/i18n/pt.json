@@ -148,6 +148,8 @@
  "help_station": "Com a sessão iniciada: estado, programação (áudio, DAB, RDS e grelha), alarmes, definições e sistema. Cada função vê apenas o que o servidor permite e cada ordem pede confirmação.",
  "help_updates": "As atualizações só aparecem às funções autorizadas e fazem apenas o que o servidor tiver ativado. Nada é instalado sem a sua confirmação.",
  "hide_secret": "Ocultar",
+ "holdover_renew": "Renovar o prazo (só FM)",
+ "holdover_renew_confirm": "Iniciar um novo prazo sem referência? Só FM. Não arma nem emite nada. É recusado com o DAB ativado.",
  "install": "Instalar",
  "install_again": "Confirme novamente: instalar {1} {2}. O emissor continua silenciado depois.",
  "install_confirm": "Instalar {1} {2}? O servidor reinicia durante a instalação.",

@@ -148,6 +148,8 @@
  "help_station": "Once signed in: status, programme (audio, DAB, RDS and timetable), alarms, settings and system. Each role is offered only what the server allows it, and every order asks you first.",
  "help_updates": "Updates appear only for the roles that may use them and do only what the server has switched on. Nothing is installed without your confirmation.",
  "hide_secret": "Hide",
+ "holdover_renew": "Renew the time (FM only)",
+ "holdover_renew_confirm": "Start a new period without a reference? FM only. It arms and transmits nothing. Refused while DAB is enabled.",
  "install": "Install",
  "install_again": "Confirm again: install {1} {2}. The transmitter stays muted afterwards.",
  "install_confirm": "Install {1} {2}? The server restarts while it does.",

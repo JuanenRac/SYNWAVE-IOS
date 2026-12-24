@@ -148,6 +148,8 @@
  "help_station": "Dopo l'accesso: stato, programmazione (audio, DAB, RDS e palinsesto), allarmi, impostazioni e sistema. Ogni ruolo vede solo ciò che il server consente e ogni comando chiede conferma.",
  "help_updates": "Gli aggiornamenti compaiono solo per i ruoli autorizzati e fanno solo ciò che il server ha attivato. Nulla si installa senza conferma.",
  "hide_secret": "Nascondi",
+ "holdover_renew": "Rinnova il tempo (solo FM)",
+ "holdover_renew_confirm": "Iniziare un nuovo periodo senza riferimento? Solo FM. Non arma e non trasmette nulla. Rifiutato se il DAB è attivo.",
  "install": "Installa",
  "install_again": "Conferma di nuovo: installare {1} {2}. Il trasmettitore resta silenziato.",
  "install_confirm": "Installare {1} {2}? Il server si riavvia durante l'operazione.",

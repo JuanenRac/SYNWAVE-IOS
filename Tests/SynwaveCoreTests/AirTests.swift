@@ -18,6 +18,7 @@ private final class AirApi: StationApi {
     var permissions = #"["read","inhibit","arm","transmit"]"#
     var state = "DISARMED_READY"
     var offered = true
+    var lostAt: String?
     var answer: Answered<Envelope> = .ok(Envelope(parsed(#"{"resource":{}}"#), bootId: "boot"))
     /// When set, the next order to arm waits until it is let go.
     var holdArm = false
@@ -32,7 +33,8 @@ private final class AirApi: StationApi {
         case "/api/v1/capabilities": data = #"{"arm":\#(offered)}"#
         case "/api/v1/system":
             let arm = state == "ARMED_MUTED" ? armed : ""
-            data = #"{"config_generation":4,"simulated":true,"transmitter":{"state":"STOPPED","canonical_state":"\#(state)"\#(arm)}}"#
+            let reference = lostAt.map { #","reference":{"source":"NONE","lost_at":"\#($0)"}"# } ?? ""
+            data = #"{"config_generation":4,"simulated":true,"transmitter":{"state":"STOPPED","canonical_state":"\#(state)"\#(arm)\#(reference)}}"#
         default: data = "{}"
         }
         return .ok(Envelope(parsed(data), bootId: "boot"))
@@ -129,6 +131,29 @@ final class AirTests: XCTestCase {
         await station.stopEmission()
         XCTAssertEqual(api.sent.map(\.route), ["/api/v1/transmitter/stop"])
         XCTAssertNil(station.stopPhase)
+    }
+
+    func testTheTimeWithoutAReferenceIsRenewedOnlyWhileItIsLostAndByWhoMayArm() async throws {
+        let kept = AirApi()
+        let withReference = await controller(kept)
+        await withReference.renewHoldover()
+        XCTAssertTrue(kept.sent.isEmpty)
+        let lost = AirApi()
+        lost.lostAt = "2030-01-01T00:00:00Z"
+        let station = await controller(lost)
+        await station.renewHoldover()
+        XCTAssertEqual(lost.sent.count, 1)
+        let sent = try XCTUnwrap(lost.sent.first)
+        XCTAssertEqual(sent.route, "/api/v1/clock/holdover/renew")
+        XCTAssertEqual(sent.action, "holdover.renew")
+        XCTAssertEqual(sent.target, "clock")
+        XCTAssertEqual(sent.parameters?["confirm"].flag, true)
+        let viewer = AirApi()
+        viewer.permissions = #"["read"]"#
+        viewer.lostAt = "2030-01-01T00:00:00Z"
+        let looking = await controller(viewer)
+        await looking.renewHoldover()
+        XCTAssertTrue(viewer.sent.isEmpty)
     }
 
     func testSwitchedOffOrWithoutPermissionNothingIsArmed() async {

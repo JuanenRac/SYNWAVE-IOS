@@ -379,6 +379,11 @@ public final class StationController: ObservableObject {
     /// Asks to mute. It can only take RF away.
     public func requestMute() async { await order(muteCommand(), Permission.inhibit, .station, urgent: true) }
 
+    /// The order of a person, once confirmed. The server refuses it while a DAB channel is enabled.
+    public func renewHoldover() async {
+        if station?.referenceLost == true { await order(renewHoldoverCommand(), Permission.arm, .station) }
+    }
+
     public func acknowledge(_ alarm: Alarm) async {
         if alarm.acknowledgedBy == nil { await order(acknowledgeCommand(alarm.id), Permission.acknowledge, .alarms) }
     }

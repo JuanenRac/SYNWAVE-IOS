@@ -62,6 +62,11 @@ public func clearFaultCommand(_ alarmId: String) -> Command {
 
 public func muteCommand() -> Command { Command("/api/v1/rf/inhibit", "rf.inhibit", "rf") }
 
+/// Only once a person confirmed it: a new period without the time reference, FM only. It arms and starts nothing.
+public func renewHoldoverCommand() -> Command {
+    Command("/api/v1/clock/holdover/renew", "holdover.renew", "clock", .object(["confirm": .bool(true)]))
+}
+
 public func timetableCommand(baseRevision: Int64, timetable: JSON) -> Command {
     Command(
         "/api/v1/programme/timetable", "programme.timetable", "programme",
