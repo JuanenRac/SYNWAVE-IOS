@@ -158,8 +158,8 @@ final class StationTests: XCTestCase {
         XCTAssertEqual(api.restarts, 0)
     }
 
-    /// The only order about RF that exists asks to take it away.
-    func testNoOrderStartsATransmission() {
+    /// The request to mute can only take RF away.
+    func testTheRequestToMuteStartsNothing() {
         XCTAssertEqual(muteCommand().action, "rf.inhibit")
         XCTAssertEqual(muteCommand().route, "/api/v1/rf/inhibit")
         XCTAssertNil(muteCommand().parameters)

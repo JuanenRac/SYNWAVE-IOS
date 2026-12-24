@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Tecnologia | Swift, SwiftUI |
 | Destino | iPhone e iPad |
 | Licença | GPL-3.0-or-later |
-| Testes | 44 (`swift test`) |
+| Testes | 53 (`swift test`) |
 
 ## 📡 O que é
 
@@ -63,7 +63,7 @@ O SYNWAVE é um projeto de emissor e excitador digital FM (87-108 MHz) e DAB (17
 
 ## 🔧 O que existe hoje
 
-Uma aplicação SwiftUI e o pacote Swift `SynwaveCore` com as suas regras: servidores guardados, o estado da ligação e de um pedido de silêncio de RF, início de sessão com as funções do servidor, os temas do SYNWAVE e oito idiomas. Tem as páginas de estado, programação, alarmes, definições, sistema, atualizações e cópia de segurança, com as mesmas confirmações que a aplicação Android, e avisa no telemóvel de novos alarmes enquanto está aberta. Os testes unitários correm em macOS e a aplicação é compilada para o simulador de iPhone no GitHub Actions; um fluxo manual compila-a sem assinatura. Nada foi experimentado num iPhone nem em hardware SYNWAVE.
+Uma aplicação SwiftUI e o pacote Swift `SynwaveCore` com as suas regras: servidores guardados, o estado da ligação e de um pedido de silêncio de RF, início de sessão com as funções do servidor, os temas do SYNWAVE e oito idiomas. Tem as páginas de estado, programação, alarmes, definições, sistema, atualizações e cópia de segurança, com as mesmas confirmações que a aplicação Android, e avisa no telemóvel de novos alarmes enquanto está aberta. Só a página de emissão leva a emitir: armar e depois emitir, duas ordens confirmadas da função de operador, num servidor com o armamento ativado (hoje só com um supervisor simulado); nenhuma delas é reenviada sozinha, e um botão de parar sem confirmação fica sempre à vista. Os testes unitários correm em macOS e a aplicação é compilada para o simulador de iPhone no GitHub Actions; um fluxo manual compila-a sem assinatura. Nada foi experimentado num iPhone nem em hardware SYNWAVE.
 
 ## 📊 Estado do projeto
 

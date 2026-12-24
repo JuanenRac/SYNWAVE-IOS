@@ -3,8 +3,8 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 // GPL-3.0-or-later - see LICENSE
 // =============================================================================
-// Reads and orders of /api/v1 and of the server program. No order here starts or enables a transmission: the only one
-// about RF asks to mute, which can only take it away.
+// Reads and orders of /api/v1 and of the server program. The orders that lead to a transmission are in Air.swift and are
+// sent only on a person's confirmation.
 
 import Foundation
 
@@ -61,6 +61,11 @@ public func clearFaultCommand(_ alarmId: String) -> Command {
 }
 
 public func muteCommand() -> Command { Command("/api/v1/rf/inhibit", "rf.inhibit", "rf") }
+
+/// Only once a person confirmed it: a new period without the time reference, FM only. It arms and starts nothing.
+public func renewHoldoverCommand() -> Command {
+    Command("/api/v1/clock/holdover/renew", "holdover.renew", "clock", .object(["confirm": .bool(true)]))
+}
 
 public func timetableCommand(baseRevision: Int64, timetable: JSON) -> Command {
     Command(

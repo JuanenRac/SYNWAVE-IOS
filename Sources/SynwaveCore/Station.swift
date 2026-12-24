@@ -16,6 +16,8 @@ public enum Permission {
     public static let clearFault = "clear_fault"
     public static let audit = "audit"
     public static let programme = "programme"
+    public static let arm = "arm"
+    public static let transmit = "transmit"
 }
 
 public let announcementKinds = [
@@ -59,6 +61,10 @@ public struct StationState: Equatable, Sendable {
     public let mute: Mute
     public let reference: String?
     public let localOnly: String?
+    /// The canonical state; empty with a server that does not say it.
+    public let canonical: String
+    /// The server counts the time without a time reference.
+    public let referenceLost: Bool
 }
 
 public func stationOf(_ data: JSON) -> StationState {
@@ -77,7 +83,9 @@ public func stationOf(_ data: JSON) -> StationState {
         simulated: data["simulated"].flag,
         mute: muteOf(transmitter),
         reference: reference.object == nil ? nil : reference["source"].textOrNil ?? "UNKNOWN",
-        localOnly: localOnly)
+        localOnly: localOnly,
+        canonical: transmitter["canonical_state"].text,
+        referenceLost: reference["lost_at"].textOrNil != nil)
 }
 
 public struct Reading: Equatable, Sendable {

@@ -27,12 +27,22 @@ public func accessOf(_ session: Session?, token: String, fallback: Target?) -> A
     return nil
 }
 
-public enum StationTopic: Sendable { case station, programme, alarms, settings, system }
+public enum StationTopic: Sendable { case station, broadcast, programme, alarms, settings, system }
 
 @MainActor
 public final class StationController: ObservableObject {
     @Published public private(set) var me: Me?
     @Published public private(set) var station: StationState?
+    /// The transmitter as the broadcast page shows it, from the same reading as `station`.
+    @Published public private(set) var air = Air()
+    /// True only when the server says that arming is switched on.
+    @Published public private(set) var armOffered = false
+    /// The order to arm or to go on air that this phone sent and the server has not answered with its view.
+    @Published private var sent: AirOrder?
+    @Published private var sending = false
+    /// A stop on its way, or one the server did not take; nil when the reading tells how it goes.
+    @Published public private(set) var stopPhase: Phase?
+    private var stops = 0
     @Published public private(set) var readings: [Reading] = []
     @Published public private(set) var alarms: [Alarm] = []
     @Published public private(set) var events: [StationEvent] = []
@@ -83,6 +93,11 @@ public final class StationController: ObservableObject {
         me = nil
         station = nil
         stationAt = nil
+        air = Air()
+        armOffered = false
+        sent = nil
+        sending = false
+        stopPhase = nil
         readings = []
         alarms = []
         alarmsRead = false
@@ -212,12 +227,19 @@ public final class StationController: ObservableObject {
         }
         let alive = await get(at, mine, "/api/v1/system") {
             station = stationOf($0.data)
+            air = airOf($0.data["transmitter"], bootId: $0.bootId)
             stationAt = clock()
             // A reading that works again takes away the word that it did not.
             if notice == .unreachable || notice == .noNetwork { clearNotice() }
         }
         guard alive else { return }
         switch what {
+        case .broadcast:
+            guard mine == epoch else { return }
+            let answered = await api.read(at.target, bearer: at.bearer, route: "/api/v1/capabilities")
+            // A server without the route has no arming to offer: nothing to report.
+            if case .refused("NOT_FOUND") = answered { return }
+            done(mine, answered) { armOffered = $0.data["arm"].flag }
         case .station:
             await get(at, mine, "/api/v1/telemetry") { readings = readingsOf($0.data) }
             await get(at, mine, "/api/v1/alarms") { keepAlarms($0) }
@@ -266,8 +288,101 @@ public final class StationController: ObservableObject {
         if sent { await refresh(after) }
     }
 
+    /// How the last order to arm or to go on air goes: what this phone knows first, then what the server says.
+    public var lastOrder: AirOrder? { sent ?? air.order }
+
+    /// True while there is, or may be, something to stop: the button then stays at hand on the other station pages.
+    public var stopShown: Bool { air.live || sending || sent?.phase == .unconfirmed }
+
+    /// True when there is a session to stop with. The server decides again on the request.
+    public var mayStop: Bool { access?.signedIn == true && (me == nil || may(Permission.inhibit)) }
+
+    public func canArm() -> Bool {
+        may(Permission.arm) && armOffered && fresh() && !sending && air.state == disarmedReady && air.order?.phase != .requested
+    }
+
+    public func canActivate(_ arming: Arming) -> Bool {
+        may(Permission.transmit) && armOffered && fresh() && !sending && air.order?.phase != .requested
+            && air.arming?.id == arming.id && air.arming?.digest == arming.digest
+    }
+
+    /// The first step, on a person's confirmation.
+    public func requestArm(_ destination: Destination) async {
+        guard let generation = station?.generation, canArm() else { return }
+        await airOrder(.arm, armCommand(generation: generation, bootId: air.bootId, destination: destination))
+    }
+
+    /// The second step: confirms the arming that the person has read, if it is still the one in force.
+    public func requestActivate(_ arming: Arming) async {
+        if canActivate(arming) { await airOrder(.activate, activateCommand(arming)) }
+    }
+
+    /// Sends one order to arm or to go on air, once. Without an answer it stays unconfirmed: it is never sent again.
+    private func airOrder(_ kind: OrderKind, _ command: Command) async {
+        guard let at = access, let actor = me?.actor else { return }
+        let mine = epoch
+        let before = stops
+        sending = true
+        sent = AirOrder(kind, .requested)
+        stopPhase = nil
+        clearNotice()
+        let answered = await api.send(at.target, bearer: at.bearer, actor: actor, command: command)
+        if mine == epoch {
+            sending = false
+            switch answered {
+            case .ok(let envelope):
+                air = airOf(envelope.data["resource"], bootId: air.bootId)
+                sent = nil
+            case .refused(let reason): sent = AirOrder(kind, .refused, detail: reason)
+            case .none: sent = AirOrder(kind, .unconfirmed)
+            case .expired, .forbidden: sent = AirOrder(kind, .refused)
+            }
+        }
+        done(mine, answered) { _ in }
+        // A stop pressed while this order was on its way may have arrived first: it is asked again.
+        if stops != before { await sendStop(at, actor, mine) }
+        await refresh(.broadcast)
+    }
+
+    /// Stops: no confirmation, no wait for another order or for a fresh reading. It can only take RF away.
+    public func stopEmission() async {
+        guard let at = access, mayStop else { return }
+        var actor = me?.actor
+        let mine = epoch
+        stops += 1
+        sent = nil
+        stopPhase = .requested
+        clearNotice()
+        if actor == nil { await get(at, mine, "/api/v1/me") { actor = meOf($0.data).actor } }
+        if let actor {
+            await sendStop(at, actor, mine)
+        } else if mine == epoch {
+            stopPhase = .unconfirmed
+        }
+        await refresh(.broadcast)
+    }
+
+    private func sendStop(_ at: Access, _ actor: String, _ mine: Int) async {
+        let answered = await api.send(at.target, bearer: at.bearer, actor: actor, command: stopCommand())
+        if mine == epoch {
+            switch answered {
+            case .ok(let envelope):
+                air = airOf(envelope.data["resource"], bootId: air.bootId)
+                stopPhase = nil
+            case .none: stopPhase = .unconfirmed
+            case .refused, .expired, .forbidden: stopPhase = .refused
+            }
+        }
+        done(mine, answered) { _ in }
+    }
+
     /// Asks to mute. It can only take RF away.
     public func requestMute() async { await order(muteCommand(), Permission.inhibit, .station, urgent: true) }
+
+    /// The order of a person, once confirmed. The server refuses it while a DAB channel is enabled.
+    public func renewHoldover() async {
+        if station?.referenceLost == true { await order(renewHoldoverCommand(), Permission.arm, .station) }
+    }
 
     public func acknowledge(_ alarm: Alarm) async {
         if alarm.acknowledgedBy == nil { await order(acknowledgeCommand(alarm.id), Permission.acknowledge, .alarms) }
