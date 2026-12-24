@@ -182,11 +182,40 @@ struct Question: Identifiable {
 extension View {
     /// Shows the question while there is one. Nothing is done unless the person taps Confirm.
     func asking(_ question: Binding<Question?>, _ strings: Strings) -> some View {
-        alert(
-            question.wrappedValue?.text ?? "",
-            isPresented: Binding(get: { question.wrappedValue != nil }, set: { if !$0 { question.wrappedValue = nil } }),
-            presenting: question.wrappedValue
+        modifier(Asking(question: question, strings: strings))
+    }
+}
+
+private struct StopTopicKey: EnvironmentKey {
+    static let defaultValue: StationTopic? = nil
+}
+
+extension EnvironmentValues {
+    /// The station page on the screen, for the stop button of a question; nil outside the pages of the station.
+    var stopTopic: StationTopic? {
+        get { self[StopTopicKey.self] }
+        set { self[StopTopicKey.self] = newValue }
+    }
+}
+
+/// An alert covers the screen, so it carries the stop button too, when the screen has one. Stopping closes the alert as
+/// cancelled.
+private struct Asking: ViewModifier {
+    @EnvironmentObject private var station: StationController
+    @Environment(\.stopTopic) private var topic
+    @Binding var question: Question?
+    let strings: Strings
+
+    func body(content: Content) -> some View {
+        content.alert(
+            question?.text ?? "",
+            isPresented: Binding(get: { question != nil }, set: { if !$0 { question = nil } }),
+            presenting: question
         ) { asked in
+            if station.stopShown(on: topic) {
+                Button(strings["air_stop"], role: .destructive) { Task { await station.stopInsteadOf(asked.no) } }
+                    .disabled(!station.mayStop)
+            }
             Button(strings["confirm"]) { asked.yes() }
             Button(strings["cancel"], role: .cancel) { asked.no() }
         }

@@ -85,7 +85,7 @@ private struct StopFooter: ViewModifier {
     let topic: StationTopic?
 
     func body(content: Content) -> some View {
-        content.safeAreaInset(edge: .bottom, spacing: 0) {
+        content.environment(\.stopTopic, topic).safeAreaInset(edge: .bottom, spacing: 0) {
             if station.stopShown(on: topic) { StopBar() }
         }
     }

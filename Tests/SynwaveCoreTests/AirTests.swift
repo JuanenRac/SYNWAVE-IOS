@@ -99,6 +99,16 @@ final class AirTests: XCTestCase {
         XCTAssertEqual(api.actions, ["transmitter.stop"])
     }
 
+    func testStoppingWithAQuestionOpenAnswersItWithNoAndOnlyStops() async {
+        let api = AirApi()
+        api.state = "TX_ACTIVE"
+        let station = await watching(api)
+        var refused = 0
+        await station.stopInsteadOf { refused += 1 }
+        XCTAssertEqual(refused, 1)
+        XCTAssertEqual(api.actions, ["transmitter.stop"])
+    }
+
     func testWithoutThePermissionNoOtherScreenShowsTheButton() async {
         let viewer = AirApi()
         viewer.permissions = #"["read"]"#
