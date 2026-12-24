@@ -36,7 +36,8 @@ final class AppModel: ObservableObject {
         notify = UserDefaults.standard.bool(forKey: "alarm_notices")
         let account = AccountController(api: SynwaveApi(Http()), vault: CredentialVault(KeychainStore()))
         self.account = account
-        station = StationController(api: ServerStationApi(Http()), clock: monotonicSeconds, expired: { account.drop() })
+        station = StationController(
+            api: ServerStationApi(Http()), clock: monotonicSeconds, expired: { account.drop() }, player: PhonePlayer())
     }
 
     var settings: ServerSettings { settingsOf(book.current) }
@@ -61,7 +62,8 @@ final class AppModel: ObservableObject {
         while !Task.isCancelled {
             station.use(access)
             await station.refresh(topic)
-            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            // The level meters of the stations are read more often.
+            try? await Task.sleep(nanoseconds: topic == .stations ? 1_000_000_000 : 3_000_000_000)
         }
     }
 

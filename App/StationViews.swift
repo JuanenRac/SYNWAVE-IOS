@@ -87,7 +87,8 @@ struct StationPage: View {
                 if station.busy { Para(strings["working"]) }
                 // An auditor gets no status, so none is called old.
                 if !fresh && !station.auditOnly { Warning(strings["data_old"]) }
-                if station.station?.simulated == true { Para(strings["simulated_data"]) }
+                // The stations are real audio in software: the word about the simulated transmitter does not belong on their page.
+                if station.station?.simulated == true && topic != .stations { Para(strings["simulated_data"]) }
                 switch topic {
                 case .station: StatusBody(fresh: fresh)
                 case .broadcast: BroadcastBody(fresh: fresh)
@@ -95,6 +96,7 @@ struct StationPage: View {
                 case .alarms: AlarmsBody(fresh: fresh)
                 case .settings: SettingsBody(fresh: fresh)
                 case .system: SystemBody(fresh: fresh)
+                case .stations: StationsBody()
                 }
             }
         }

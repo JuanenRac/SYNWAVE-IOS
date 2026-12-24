@@ -188,7 +188,7 @@ private struct MainMenu: View {
         let strings = model.strings
         let session = account.session
         // With a typed token the station can be read; an auditor has only the audit, which is on the system page.
-        let topics: [StationTopic] = session?.role == auditorRole ? [.system] : [.station, .broadcast, .programme, .alarms, .settings, .system]
+        let topics: [StationTopic] = session?.role == auditorRole ? [.system] : [.station, .broadcast, .stations, .programme, .alarms, .settings, .system]
         VStack(spacing: 8) {
             if let session { Text(strings("signed_in_as", session.name, strings[roleKey(session.role)])) }
             if model.access != nil {
