@@ -53,7 +53,8 @@ public final class StationController: ObservableObject {
     /// The station heard on this phone, or nil.
     @Published public private(set) var listening: Int?
     @Published public private(set) var listenFailed = false
-    private var stationsAt: TimeInterval?
+    /// When the stations were last read.
+    public private(set) var stationsAt: TimeInterval?
     private var listens = 0
     @Published public private(set) var alarms: [Alarm] = []
     @Published public private(set) var events: [StationEvent] = []

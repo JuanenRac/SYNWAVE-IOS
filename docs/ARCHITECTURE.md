@@ -12,7 +12,7 @@ The broadcast page alone arms and goes on air (`/api/v1/transmitter/arm-request`
 
 ## Streaming stations
 
-The stations page reads `GET /api/stations` every second while it is open and plays one station with `GET /api/stations/{id}/listen` (16 bit PCM, 48 kHz, stereo), with the session or the typed token, the same certificate check, and only while the page is open. A level the service does not give is not drawn, a reading that stops arriving is shown as old, and a server without the route is told as such. The application adds, changes and removes no station: that stays in SYNWAVE-STUDIO.
+The stations page reads `GET /api/stations` every second while it is open and plays one station with `GET /api/stations/{id}/listen` (16 bit PCM, 48 kHz, stereo), with the session or the typed token, the same certificate check, and only while the page is open. The meters stay empty and say there is no data for a level the service does not give and for a reading that has stopped arriving, the station being heard has its meters at the top, a meter shows the RMS level as a bar and the peak as a mark held for 1.5 s that then falls 20 dB a second, amber from -18 dBFS and red from -6, and a server without the route is told as such. The application adds, changes and removes no station: that stays in SYNWAVE-STUDIO.
 
 ## Today
 

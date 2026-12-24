@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- DAB+ stations page: the meters show "no data" when the service gives no level or the reading has stopped arriving, never an old level as a live one, and the station being heard has its meters at the top of the page. The meters are drawn as in a studio, with a dBFS scale, green, amber and red zones, a smooth RMS bar and a held peak that falls, inside a panel for each station in the colours of the theme. Eight languages and tests. Not tried on a device.
 - DAB+ streaming stations page: each station of the server with the source in use, stream title and text on the receiver, level meters, alarms and the multiplex, read every second, and listening to one station on the phone while the page is open. Stations are added and changed in SYNWAVE-STUDIO; nothing here transmits. It needs a server with the station service (`/api/stations`). Eight languages and tests. Not tried on a device.
 - A confirmation alert covers the screen, so it carries the stop button too, under the same conditions. Stopping from it closes it as cancelled: what it asked about is not done. Not tried on a device.
 - The stop button is at the foot of every screen (the first one, account, updates, backup, help and about too) while the station is armed or on air, for who may stop, and it takes room from the page without covering it. Away from the station pages the state of the transmitter is read every three seconds, with a signed in session only and only while the application is open. Not tried on a device.
