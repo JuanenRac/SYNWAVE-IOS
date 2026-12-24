@@ -3,8 +3,8 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 // GPL-3.0-or-later - see LICENSE
 // =============================================================================
-// Reads and orders of /api/v1 and of the server program. No order here starts or enables a transmission: the only one
-// about RF asks to mute, which can only take it away.
+// Reads and orders of /api/v1 and of the server program. The orders that lead to a transmission are in Air.swift and are
+// sent only on a person's confirmation.
 
 import Foundation
 

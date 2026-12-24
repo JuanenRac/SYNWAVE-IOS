@@ -23,7 +23,7 @@ struct RootView: View {
             ConnectionView(open: { pages.append($0) })
                 .page(theme)
                 .navigationDestination(for: Page.self) { page in
-                    SubPage(page: page).page(theme)
+                    SubPage(page: page).page(theme).modifier(StopFooter(page: page))
                 }
         }
         .environment(\.theme, theme)
@@ -58,10 +58,29 @@ private extension View {
 func stationKey(_ topic: StationTopic) -> String {
     switch topic {
     case .station: return "page_status"
+    case .broadcast: return "page_broadcast"
     case .programme: return "page_programme"
     case .alarms: return "page_alarms"
     case .settings: return "page_settings"
     case .system: return "page_system"
+    }
+}
+
+/// The stop button under the scrolling part: always on the broadcast page, and on the other station pages while there
+/// is something to stop.
+private struct StopFooter: ViewModifier {
+    @EnvironmentObject private var station: StationController
+    let page: Page
+
+    private var shown: Bool {
+        guard case .station(let topic) = page else { return false }
+        return topic == .broadcast || station.stopShown
+    }
+
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .bottom, spacing: 0) {
+            if shown { StopBar() }
+        }
     }
 }
 

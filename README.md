@@ -32,7 +32,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Honest status:** This repository is a skeleton. Nothing here is implemented beyond what is listed below, and nothing has run on real SYNWAVE hardware.
+**Honest status:** This repository is at an early stage. Only what is listed below is implemented, and nothing has run on real SYNWAVE hardware.
 
 ---
 
@@ -45,6 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Stack | Swift, SwiftUI |
 | Target | iPhone and iPad |
 | License | GPL-3.0-or-later |
+| Tests | 52 (`swift test`) |
 
 ## 📡 What it is
 
@@ -62,13 +63,13 @@ It is a client of SYNWAVE-SERVER with no access to hardware buses. It speaks onl
 
 ## 🔧 What is here today
 
-A SwiftUI application and the Swift package `SynwaveCore` with its rules: saved servers, the state of the link and of a request to mute RF, sign-in with the roles of the server, the themes of SYNWAVE and eight languages. It has the pages of status, programme, alarms, settings, system, updates and backup, with the same confirmations as the Android application, and phone notices of new alarms while it is open. Unit tests run on macOS and the application is built for the iPhone simulator in GitHub Actions; a manual workflow builds it unsigned. Nothing has been tried on an iPhone or on SYNWAVE hardware.
+A SwiftUI application and the Swift package `SynwaveCore` with its rules: saved servers, the state of the link and of a request to mute RF, sign-in with the roles of the server, the themes of SYNWAVE and eight languages. It has the pages of status, programme, alarms, settings, system, updates and backup, with the same confirmations as the Android application, and phone notices of new alarms while it is open. Only the broadcast page leads to a transmission: arm and then go on air, two confirmed orders of the operator role, on a server with arming switched on (today with a simulated supervisor only); no such order is sent again on its own, and a stop button that needs no confirmation stays in view. Unit tests run on macOS and the application is built for the iPhone simulator in GitHub Actions; a manual workflow builds it unsigned. Nothing has been tried on an iPhone or on SYNWAVE hardware.
 
 ## 📊 Project status
 
 | Item | State |
 |---|---|
-| Skeleton, tests and CI | 🟡 |
+| Structure, tests and CI | 🟡 |
 | Features | 🟡 |
 | Validation on real hardware | 🔴 |
 

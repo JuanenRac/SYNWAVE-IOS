@@ -32,7 +32,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**État réel:** Ce dépôt est une ossature. Rien n'est implémenté au-delà de ce qui est indiqué ci-dessous, et rien n'a fonctionné sur du matériel SYNWAVE réel.
+**État réel:** Ce dépôt en est à ses débuts. Seul ce qui est indiqué ci-dessous est implémenté, et rien n'a fonctionné sur du matériel SYNWAVE réel.
 
 ---
 
@@ -41,10 +41,11 @@ GPL-3.0-or-later - see LICENSE
 | | |
 |---|---|
 | Version | `0.0.1` |
-| Maturité | Ossature |
+| Maturité | Phase initiale |
 | Technologies | Swift, SwiftUI |
 | Cible | iPhone et iPad |
 | Licence | GPL-3.0-or-later |
+| Tests | 52 (`swift test`) |
 
 ## 📡 De quoi il s'agit
 
@@ -62,13 +63,13 @@ C'est un client de SYNWAVE-SERVER sans accès aux bus matériels. Elle n'utilise
 
 ## 🔧 Ce qui existe aujourd'hui
 
-Une application SwiftUI et le paquet Swift `SynwaveCore` qui porte ses règles : serveurs enregistrés, état de la liaison et d'une demande de coupure RF, connexion avec les rôles du serveur, thèmes de SYNWAVE et huit langues. Elle a les pages d'état, de programme, d'alarmes, de réglages, de système, de mises à jour et de sauvegarde, avec les mêmes confirmations que l'application Android, et signale les nouvelles alarmes sur le téléphone tant qu'elle est ouverte. Les tests unitaires s'exécutent sous macOS et l'application est compilée pour le simulateur iPhone dans GitHub Actions ; un flux manuel la compile sans signature. Rien n'a été essayé sur un iPhone ni sur du matériel SYNWAVE.
+Une application SwiftUI et le paquet Swift `SynwaveCore` qui porte ses règles : serveurs enregistrés, état de la liaison et d'une demande de coupure RF, connexion avec les rôles du serveur, thèmes de SYNWAVE et huit langues. Elle a les pages d'état, de programme, d'alarmes, de réglages, de système, de mises à jour et de sauvegarde, avec les mêmes confirmations que l'application Android, et signale les nouvelles alarmes sur le téléphone tant qu'elle est ouverte. Seule la page d'émission mène à émettre : armer puis émettre, deux ordres confirmés du rôle opérateur, sur un serveur où l'armement est activé (aujourd'hui avec un superviseur simulé uniquement) ; aucun d'eux n'est renvoyé de lui-même, et un bouton d'arrêt sans confirmation reste en vue. Les tests unitaires s'exécutent sous macOS et l'application est compilée pour le simulateur iPhone dans GitHub Actions ; un flux manuel la compile sans signature. Rien n'a été essayé sur un iPhone ni sur du matériel SYNWAVE.
 
 ## 📊 État du projet
 
 | Élément | État |
 |---|---|
-| Ossature, tests et CI | 🟡 |
+| Structure, tests et CI | 🟡 |
 | Fonctions | 🟡 |
 | Validation sur matériel réel | 🔴 |
 

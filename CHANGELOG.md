@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Broadcast page: arm and go on air as two orders of the operator role, each confirmed by a person, with the output (dummy load by default, or antenna), the arming summary and every order shown as requested, confirmed by a reading, not confirmed or rejected. No order to arm or to go on air is ever sent again on its own. It works only with a server that has arming switched on, today with a simulated supervisor only; eight languages and tests. Not tried on a device.
+- A stop button that needs no confirmation, fixed at the foot of the broadcast page and of the other station pages while the transmitter is armed or on air. A stop pressed while another order is on its way is sent again after it.
+
+### Fixed
+
+- The status page shows the canonical state of the transmitter in place of the old one, which stays at stopped while the unit is armed or on air.
+
 ## [0.0.1] - First version
 
 ### Added

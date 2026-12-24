@@ -3,7 +3,7 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 // GPL-3.0-or-later - see LICENSE
 // =============================================================================
-// Status, programme, alarms, settings and system. Every state is told in words, and every order that the Android
+// Status, programme, alarms, settings and system; the broadcast page is in AirViews.swift. Every state is told in words, and every order that the Android
 // application asks to confirm is asked here too.
 
 import SwiftUI
@@ -19,6 +19,10 @@ private let codeKeys: [String: [String: String]] = [
         "STOPPED": "tx_stopped", "VALIDATING": "tx_validating", "PREPARING": "tx_preparing", "READY_MUTED": "tx_ready_muted",
         "TX_ACTIVE": "tx_active", "STOPPING": "tx_stopping", "FAULT_MUTED": "rf_fault_muted", "RECOVERY_REQUIRED": "tx_recovery",
     ],
+    "cst": Dictionary(uniqueKeysWithValues: [
+        "BOOT_SAFE", "DISCOVERY", "SELF_TEST", "DISARMED_READY", "CONFIG_STAGING", "CONFIG_VALIDATING", "CONFIG_PREPARING",
+        "CONFIG_COMMITTING", "ARM_PENDING", "ARMED_MUTED", "TX_ACTIVE", "FAULT_LATCHED", "RECOVERY_CHECK",
+    ].map { ($0, "cst_" + $0.lowercased()) }),
     "rf": ["MUTED": "rf_muted", "ACTIVE": "rf_active", "FAULT-MUTED": "rf_fault_muted", "UNKNOWN": "state_unknown"],
     "sev": ["INFO": "sev_info", "WARNING": "sev_warning", "ERROR": "sev_error", "CRITICAL": "sev_critical"],
     "quality": [
@@ -49,6 +53,10 @@ private let codeKeys: [String: [String: String]] = [
 private func said(_ strings: Strings, _ group: String, _ code: String) -> String {
     codeKeys[group]?[code].map { strings[$0] } ?? code
 }
+
+func canonicalWords(_ strings: Strings, _ code: String) -> String { said(strings, "cst", code) }
+func rfWords(_ strings: Strings, _ code: String) -> String { said(strings, "rf", code) }
+func conditionWords(_ strings: Strings, _ code: String) -> String { said(strings, "cond", code) }
 
 private func line(_ strings: Strings, _ key: String, _ value: String) -> Para { Para(strings[key] + ": " + value) }
 
@@ -82,6 +90,7 @@ struct StationPage: View {
                 if station.station?.simulated == true { Para(strings["simulated_data"]) }
                 switch topic {
                 case .station: StatusBody(fresh: fresh)
+                case .broadcast: BroadcastBody(fresh: fresh)
                 case .programme: ProgrammeBody(fresh: fresh)
                 case .alarms: AlarmsBody(fresh: fresh)
                 case .settings: SettingsBody(fresh: fresh)
@@ -109,7 +118,9 @@ private struct StatusBody: View {
         VStack(spacing: 10) {
             if let state = station.station {
                 line(strings, "health", said(strings, "health", fresh ? state.health : "UNKNOWN"))
-                line(strings, "tx_state", fresh ? said(strings, "tx", state.state) : "—")
+                // The canonical state is the one to show; an older server only has the other.
+                let words = state.canonical.isEmpty ? said(strings, "tx", state.state) : said(strings, "cst", state.canonical)
+                line(strings, "tx_state", fresh ? words : "—")
                 line(strings, "rf_condition", said(strings, "rf", fresh ? state.rfCondition : "UNKNOWN"))
                 line(strings, "mute_request_title", strings[muteKey(fresh ? state.mute : .unknown)])
                 if fresh {

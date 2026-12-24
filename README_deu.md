@@ -32,7 +32,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Ehrlicher Stand:** Dieses Repository ist ein Grundgerüst. Umgesetzt ist nur, was unten aufgeführt ist, und nichts lief auf echter SYNWAVE-Hardware.
+**Ehrlicher Stand:** Dieses Repository ist in einer frühen Phase. Umgesetzt ist nur, was unten aufgeführt ist, und nichts lief auf echter SYNWAVE-Hardware.
 
 ---
 
@@ -41,10 +41,11 @@ GPL-3.0-or-later - see LICENSE
 | | |
 |---|---|
 | Version | `0.0.1` |
-| Reifegrad | Grundgerüst |
+| Reifegrad | Frühe Phase |
 | Technik | Swift, SwiftUI |
 | Ziel | iPhone und iPad |
 | Lizenz | GPL-3.0-or-later |
+| Tests | 52 (`swift test`) |
 
 ## 📡 Worum es geht
 
@@ -62,13 +63,13 @@ Sie ist ein Client von SYNWAVE-SERVER ohne Zugriff auf Hardwarebusse. Sie verwen
 
 ## 🔧 Was heute vorhanden ist
 
-Eine SwiftUI-App und das Swift-Paket `SynwaveCore` mit ihren Regeln: gespeicherte Server, der Zustand der Verbindung und einer Stummschaltanforderung, Anmeldung mit den Rollen des Servers, die Themes von SYNWAVE und acht Sprachen. Sie hat die Seiten Status, Programm, Alarme, Einstellungen, System, Aktualisierungen und Sicherung mit denselben Bestätigungen wie die Android-App und meldet neue Alarme auf dem Telefon, solange sie geöffnet ist. Die Unit-Tests laufen unter macOS und die App wird in GitHub Actions für den iPhone-Simulator gebaut; ein manueller Workflow baut sie unsigniert. Nichts wurde auf einem iPhone oder auf SYNWAVE-Hardware erprobt.
+Eine SwiftUI-App und das Swift-Paket `SynwaveCore` mit ihren Regeln: gespeicherte Server, der Zustand der Verbindung und einer Stummschaltanforderung, Anmeldung mit den Rollen des Servers, die Themes von SYNWAVE und acht Sprachen. Sie hat die Seiten Status, Programm, Alarme, Einstellungen, System, Aktualisierungen und Sicherung mit denselben Bestätigungen wie die Android-App und meldet neue Alarme auf dem Telefon, solange sie geöffnet ist. Nur die Seite Sendebetrieb führt zu einer Aussendung: erst scharfschalten, dann senden, zwei bestätigte Befehle der Rolle Bediener, auf einem Server mit aktiviertem Scharfschalten (heute nur mit simuliertem Überwacher); keiner davon wird von selbst erneut gesendet, und eine Stopp-Taste ohne Rückfrage bleibt sichtbar. Die Unit-Tests laufen unter macOS und die App wird in GitHub Actions für den iPhone-Simulator gebaut; ein manueller Workflow baut sie unsigniert. Nichts wurde auf einem iPhone oder auf SYNWAVE-Hardware erprobt.
 
 ## 📊 Projektstatus
 
 | Punkt | Stand |
 |---|---|
-| Grundgerüst, Tests und CI | 🟡 |
+| Struktur, Tests und CI | 🟡 |
 | Funktionen | 🟡 |
 | Prüfung auf echter Hardware | 🔴 |
 
