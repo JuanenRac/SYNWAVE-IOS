@@ -65,6 +65,15 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Runs while the application is on screen and no station page is.
+    func watchAir() async {
+        while !Task.isCancelled {
+            station.use(access)
+            await station.watchAir()
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+        }
+    }
+
     /// Runs while the application is on screen; it reads only the alarms, and only when notices were asked for.
     func watchNotices() async {
         while !Task.isCancelled {

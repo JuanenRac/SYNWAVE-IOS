@@ -7,7 +7,14 @@
 import SwiftUI
 import SynwaveCore
 
-enum Page: Hashable { case account, updates, backup, help, about, station(StationTopic) }
+enum Page: Hashable {
+    case account, updates, backup, help, about, station(StationTopic)
+
+    var topic: StationTopic? {
+        if case .station(let topic) = self { return topic }
+        return nil
+    }
+}
 
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
@@ -22,8 +29,9 @@ struct RootView: View {
         NavigationStack(path: $pages) {
             ConnectionView(open: { pages.append($0) })
                 .page(theme)
+                .modifier(StopFooter(topic: nil))
                 .navigationDestination(for: Page.self) { page in
-                    SubPage(page: page).page(theme).modifier(StopFooter(page: page))
+                    SubPage(page: page).page(theme).modifier(StopFooter(topic: page.topic))
                 }
         }
         .environment(\.theme, theme)
@@ -35,6 +43,10 @@ struct RootView: View {
         }
         .task(id: phase == .active) {
             if phase == .active { await model.watchNotices() }
+        }
+        // The pages of the station read the transmitter themselves; anywhere else it is read for the stop button.
+        .task(id: phase == .active && pages.last?.topic == nil) {
+            if phase == .active && pages.last?.topic == nil { await model.watchAir() }
         }
     }
 }
@@ -66,20 +78,15 @@ func stationKey(_ topic: StationTopic) -> String {
     }
 }
 
-/// The stop button under the scrolling part: always on the broadcast page, and on the other station pages while there
-/// is something to stop.
+/// The stop button under the scrolling part of every screen, when the station controller says so. The screen gets less
+/// room: nothing is covered.
 private struct StopFooter: ViewModifier {
     @EnvironmentObject private var station: StationController
-    let page: Page
-
-    private var shown: Bool {
-        guard case .station(let topic) = page else { return false }
-        return topic == .broadcast || station.stopShown
-    }
+    let topic: StationTopic?
 
     func body(content: Content) -> some View {
         content.safeAreaInset(edge: .bottom, spacing: 0) {
-            if shown { StopBar() }
+            if station.stopShown(on: topic) { StopBar() }
         }
     }
 }
