@@ -374,6 +374,12 @@ public final class StationController: ObservableObject {
         await refresh(.broadcast)
     }
 
+    /// Stops with a question open: the question is answered with `no`, so what it asked about is not done.
+    public func stopInsteadOf(_ no: () -> Void) async {
+        no()
+        await stopEmission()
+    }
+
     /// Stops: no confirmation, no wait for another order or for a fresh reading. It can only take RF away.
     public func stopEmission() async {
         guard let at = access, mayStop else { return }

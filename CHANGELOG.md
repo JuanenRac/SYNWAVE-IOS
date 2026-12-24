@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- A confirmation alert covers the screen, so it carries the stop button too, under the same conditions. Stopping from it closes it as cancelled: what it asked about is not done. Not tried on a device.
 - The stop button is at the foot of every screen (the first one, account, updates, backup, help and about too) while the station is armed or on air, for who may stop, and it takes room from the page without covering it. Away from the station pages the state of the transmitter is read every three seconds, with a signed in session only and only while the application is open. Not tried on a device.
 - Broadcast page: arm and go on air as two orders of the operator role, each confirmed by a person, with the output (dummy load by default, or antenna), the arming summary and every order shown as requested, confirmed by a reading, not confirmed or rejected. No order to arm or to go on air is ever sent again on its own. It works only with a server that has arming switched on, today with a simulated supervisor only; eight languages and tests. Not tried on a device.
 - A stop button that needs no confirmation, fixed at the foot of the broadcast page and of the other station pages while the transmitter is armed or on air. A stop pressed while another order is on its way is sent again after it.

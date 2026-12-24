@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | 技术栈 | Swift, SwiftUI |
 | 目标环境 | iPhone 和 iPad |
 | 许可证 | GPL-3.0-or-later |
-| 测试 | 57 (`swift test`) |
+| 测试 | 58 (`swift test`) |
 
 ## 📡 项目简介
 
