@@ -75,6 +75,7 @@ func stationKey(_ topic: StationTopic) -> String {
     case .alarms: return "page_alarms"
     case .settings: return "page_settings"
     case .system: return "page_system"
+    case .stations: return "page_stations"
     }
 }
 

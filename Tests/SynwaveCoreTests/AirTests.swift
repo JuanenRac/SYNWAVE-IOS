@@ -76,7 +76,7 @@ final class AirTests: XCTestCase {
         return made
     }
 
-    private let screens: [StationTopic?] = [nil, .station, .broadcast, .programme, .alarms, .settings, .system]
+    private let screens: [StationTopic?] = [nil, .station, .broadcast, .programme, .alarms, .settings, .system, .stations]
 
     func testTheStopButtonIsOnEveryScreenWhileArmedOrOnAir() async {
         for state in ["ARMED_MUTED", "TX_ACTIVE"] {

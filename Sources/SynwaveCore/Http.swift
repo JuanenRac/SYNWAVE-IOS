@@ -96,7 +96,7 @@ public struct Http: Sendable {
 
 /// Accepts exactly the certificate of the equipment when one is given, whatever signed it, and no other; without one,
 /// the authorities of the system decide.
-private final class Guard: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+private class Guard: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     private let pin: String?
     private let lock = NSLock()
     private var refused = false
@@ -185,4 +185,59 @@ public struct URLSessionTransport: Transport {
             return .none(check.refusedCertificate ? .certificate : .unreachable)
         }
     }
+}
+
+/// Receives a body with no end of its own, piece by piece, with the same certificate check and no redirect.
+private final class StreamGuard: Guard, URLSessionDataDelegate, @unchecked Sendable {
+    private let data: @Sendable (Data) -> Void
+    private let ended: @Sendable (Bool) -> Void
+    private var accepted = false
+
+    init(pin: String?, data: @escaping @Sendable (Data) -> Void, ended: @escaping @Sendable (Bool) -> Void) {
+        self.data = data
+        self.ended = ended
+        super.init(pin: pin)
+    }
+
+    func urlSession(
+        _ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
+        completionHandler: @escaping (URLSession.ResponseDisposition) -> Void
+    ) {
+        accepted = (response as? HTTPURLResponse)?.statusCode == 200
+        completionHandler(accepted ? .allow : .cancel)
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive piece: Data) { data(piece) }
+
+    /// True when it could not be read: refused, or cut with an error.
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        ended(!accepted || error != nil)
+    }
+}
+
+/// A GET that is read as it arrives, over https only. `cancel` ends it, and nothing is told after that.
+public final class ByteStream: @unchecked Sendable {
+    private let session: URLSession
+
+    public init?(
+        target: Target, route: String, bearer: String, data: @escaping @Sendable (Data) -> Void,
+        ended: @escaping @Sendable (Bool) -> Void
+    ) {
+        guard let url = URL(string: target.base + route), url.scheme?.lowercased() == "https",
+              !bearer.contains(where: { $0.isNewline }) else { return nil }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.waitsForConnectivity = false
+        configuration.allowsCellularAccess = target.path != .screenWifi
+        // Time without a byte; the stream itself has no end.
+        configuration.timeoutIntervalForRequest = 15
+        session = URLSession(configuration: configuration, delegate: StreamGuard(pin: target.pin, data: data, ended: ended), delegateQueue: nil)
+        var wire = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
+        wire.setValue("Bearer \(bearer)", forHTTPHeaderField: "Authorization")
+        session.dataTask(with: wire).resume()
+    }
+
+    public func cancel() { session.invalidateAndCancel() }
 }

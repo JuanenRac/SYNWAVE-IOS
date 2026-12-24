@@ -27,7 +27,7 @@ public func accessOf(_ session: Session?, token: String, fallback: Target?) -> A
     return nil
 }
 
-public enum StationTopic: Sendable { case station, broadcast, programme, alarms, settings, system }
+public enum StationTopic: Sendable { case station, broadcast, programme, alarms, settings, system, stations }
 
 @MainActor
 public final class StationController: ObservableObject {
@@ -44,6 +44,17 @@ public final class StationController: ObservableObject {
     @Published public private(set) var stopPhase: Phase?
     private var stops = 0
     @Published public private(set) var readings: [Reading] = []
+    /// The DAB+ streaming stations; nil until they have been read.
+    @Published public private(set) var stations: StationsView?
+    /// True when the server has no streaming stations at all: an older one.
+    @Published public private(set) var stationsMissing = false
+    /// True when the station service did not answer the last time: what is shown may be old.
+    @Published public private(set) var stationsSilent = false
+    /// The station heard on this phone, or nil.
+    @Published public private(set) var listening: Int?
+    @Published public private(set) var listenFailed = false
+    private var stationsAt: TimeInterval?
+    private var listens = 0
     @Published public private(set) var alarms: [Alarm] = []
     @Published public private(set) var events: [StationEvent] = []
     /// False until the alarms of the current server have been read.
@@ -66,6 +77,7 @@ public final class StationController: ObservableObject {
     private let api: StationApi
     private let clock: () -> TimeInterval
     private let expired: () -> Void
+    private let player: StationPlayer?
     private var access: Access?
     private var stationAt: TimeInterval?
     /// Kept until the server has the transaction, so that asking again cannot create a second one.
@@ -75,7 +87,8 @@ public final class StationController: ObservableObject {
     private var watching = false
     private var watchingAir = false
 
-    public init(api: StationApi, clock: @escaping () -> TimeInterval, expired: @escaping () -> Void) {
+    public init(api: StationApi, clock: @escaping () -> TimeInterval, expired: @escaping () -> Void, player: StationPlayer? = nil) {
+        self.player = player
         self.api = api
         self.clock = clock
         self.expired = expired
@@ -91,6 +104,12 @@ public final class StationController: ObservableObject {
         if next == access { return }
         access = next
         epoch += 1
+        stopListening()
+        listenFailed = false
+        stations = nil
+        stationsMissing = false
+        stationsSilent = false
+        stationsAt = nil
         me = nil
         station = nil
         stationAt = nil
@@ -145,6 +164,61 @@ public final class StationController: ObservableObject {
     public func fresh() -> Bool {
         guard let stationAt else { return false }
         return clock() - stationAt <= staleAfter
+    }
+
+    public func stationsFresh() -> Bool {
+        guard !stationsSilent, let stationsAt else { return false }
+        return clock() - stationsAt <= staleAfter
+    }
+
+    /// Starts to hear the station, or stops when it is the one being heard. It only reads.
+    public func listen(_ id: Int) {
+        guard let at = access else { return }
+        let again = listening == id
+        stopListening()
+        listenFailed = false
+        if again || !may(Permission.read) { return }
+        listens += 1
+        let mine = listens
+        listening = id
+        guard let player else {
+            listening = nil
+            listenFailed = true
+            return
+        }
+        player.start(at.target, bearer: at.bearer, station: id) { [weak self] failed in
+            guard let self, mine == self.listens else { return }
+            self.listening = nil
+            self.listenFailed = failed
+        }
+    }
+
+    public func stopListening() {
+        listens += 1
+        listening = nil
+        player?.stop()
+    }
+
+    private func readStations(_ at: Access, _ mine: Int) async {
+        guard mine == epoch else { return }
+        let answered = await api.read(at.target, bearer: at.bearer, route: "/api/stations")
+        guard mine == epoch else { return }
+        if case .refused(let reason) = answered {
+            if reason == "NOT_FOUND" {
+                stationsMissing = true
+                return
+            }
+            if reason.contains("stations_not_answering") {
+                stationsSilent = true
+                return
+            }
+        }
+        done(mine, answered) {
+            stations = stationsOf($0.data)
+            stationsMissing = false
+            stationsSilent = false
+            stationsAt = clock()
+        }
     }
 
     @discardableResult
@@ -259,6 +333,8 @@ public final class StationController: ObservableObject {
         }
         guard alive else { return }
         switch what {
+        case .stations:
+            await readStations(at, mine)
         case .broadcast:
             guard mine == epoch else { return }
             let answered = await api.read(at.target, bearer: at.bearer, route: "/api/v1/capabilities")
