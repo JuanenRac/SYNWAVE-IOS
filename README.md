@@ -32,7 +32,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Honest status:** This repository is a skeleton. Nothing here is implemented beyond what is listed below, and nothing has run on real SYNWAVE hardware.
+**Honest status:** This repository is at an early stage. Only what is listed below is implemented, and nothing has run on real SYNWAVE hardware.
 
 ---
 
@@ -45,6 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Stack | Swift, SwiftUI |
 | Target | iPhone and iPad |
 | License | GPL-3.0-or-later |
+| Tests | 44 (`swift test`) |
 
 ## 📡 What it is
 
@@ -68,7 +69,7 @@ A SwiftUI application and the Swift package `SynwaveCore` with its rules: saved 
 
 | Item | State |
 |---|---|
-| Skeleton, tests and CI | 🟡 |
+| Structure, tests and CI | 🟡 |
 | Features | 🟡 |
 | Validation on real hardware | 🔴 |
 

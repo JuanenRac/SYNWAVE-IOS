@@ -32,7 +32,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Ehrlicher Stand:** Dieses Repository ist ein Grundgerüst. Umgesetzt ist nur, was unten aufgeführt ist, und nichts lief auf echter SYNWAVE-Hardware.
+**Ehrlicher Stand:** Dieses Repository ist in einer frühen Phase. Umgesetzt ist nur, was unten aufgeführt ist, und nichts lief auf echter SYNWAVE-Hardware.
 
 ---
 
@@ -41,10 +41,11 @@ GPL-3.0-or-later - see LICENSE
 | | |
 |---|---|
 | Version | `0.0.1` |
-| Reifegrad | Grundgerüst |
+| Reifegrad | Frühe Phase |
 | Technik | Swift, SwiftUI |
 | Ziel | iPhone und iPad |
 | Lizenz | GPL-3.0-or-later |
+| Tests | 44 (`swift test`) |
 
 ## 📡 Worum es geht
 
@@ -68,7 +69,7 @@ Eine SwiftUI-App und das Swift-Paket `SynwaveCore` mit ihren Regeln: gespeichert
 
 | Punkt | Stand |
 |---|---|
-| Grundgerüst, Tests und CI | 🟡 |
+| Struktur, Tests und CI | 🟡 |
 | Funktionen | 🟡 |
 | Prüfung auf echter Hardware | 🔴 |
 

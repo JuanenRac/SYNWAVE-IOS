@@ -32,7 +32,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Estado real:** Este repositório é um esqueleto. Não há nada implementado além do indicado abaixo e nada foi executado em hardware real SYNWAVE.
+**Estado real:** Este repositório está numa fase inicial. Só está implementado o indicado abaixo e nada foi executado em hardware real SYNWAVE.
 
 ---
 
@@ -41,10 +41,11 @@ GPL-3.0-or-later - see LICENSE
 | | |
 |---|---|
 | Versão | `0.0.1` |
-| Maturidade | Esqueleto |
+| Maturidade | Fase inicial |
 | Tecnologia | Swift, SwiftUI |
 | Destino | iPhone e iPad |
 | Licença | GPL-3.0-or-later |
+| Testes | 44 (`swift test`) |
 
 ## 📡 O que é
 
@@ -68,7 +69,7 @@ Uma aplicação SwiftUI e o pacote Swift `SynwaveCore` com as suas regras: servi
 
 | Item | Estado |
 |---|---|
-| Esqueleto, testes e CI | 🟡 |
+| Estrutura, testes e CI | 🟡 |
 | Funcionalidades | 🟡 |
 | Validação em hardware real | 🔴 |
 

@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- README (eight languages): brought up to date from the shared sources, with the number of automated tests.
+
 ## [0.0.1] - First version
 
 ### Added
