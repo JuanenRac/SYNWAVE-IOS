@@ -13,6 +13,10 @@ All notable changes to this project are documented here.
 
 - The status page shows the canonical state of the transmitter in place of the old one, which stays at stopped while the unit is armed or on air.
 
+### Changed
+
+- README (eight languages): brought up to date from the shared sources, with the number of automated tests.
+
 ## [0.0.1] - First version
 
 ### Added
