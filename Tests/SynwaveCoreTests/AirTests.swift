@@ -68,6 +68,64 @@ final class AirTests: XCTestCase {
         return made
     }
 
+    private func watching(_ api: AirApi, signedIn: Bool = true) async -> StationController {
+        let clock = clock
+        let made = StationController(api: api, clock: { clock.now }, expired: {})
+        made.use(Access(target: Target(base: "https://192.168.1.2:443"), bearer: "t", signedIn: signedIn))
+        await made.watchAir()
+        return made
+    }
+
+    private let screens: [StationTopic?] = [nil, .station, .broadcast, .programme, .alarms, .settings, .system]
+
+    func testTheStopButtonIsOnEveryScreenWhileArmedOrOnAir() async {
+        for state in ["ARMED_MUTED", "TX_ACTIVE"] {
+            let api = AirApi()
+            api.state = state
+            let station = await watching(api)
+            XCTAssertTrue(screens.allSatisfy { station.stopShown(on: $0) }, state)
+            api.state = "DISARMED_READY"
+            await station.watchAir()
+            XCTAssertEqual(screens.filter { station.stopShown(on: $0) }, [.broadcast])
+            XCTAssertTrue(api.sent.isEmpty)
+        }
+    }
+
+    func testAStopFromAnyScreenNeedsNothingElse() async {
+        let api = AirApi()
+        api.state = "TX_ACTIVE"
+        let station = await watching(api)
+        await station.stopEmission()
+        XCTAssertEqual(api.actions, ["transmitter.stop"])
+    }
+
+    func testWithoutThePermissionNoOtherScreenShowsTheButton() async {
+        let viewer = AirApi()
+        viewer.permissions = #"["read"]"#
+        viewer.state = "TX_ACTIVE"
+        let looking = await watching(viewer)
+        XCTAssertTrue(looking.air.live)
+        XCTAssertFalse(looking.stopShown(on: nil))
+        // On the pages of the station it stays, disabled, saying what is needed.
+        XCTAssertTrue(looking.stopShown(on: .station))
+        // A typed token only reads: nothing is asked for the button.
+        let api = AirApi()
+        api.state = "TX_ACTIVE"
+        let typed = await watching(api, signedIn: false)
+        XCTAssertFalse(typed.air.live)
+        XCTAssertFalse(typed.stopShown(on: nil))
+    }
+
+    func testAnAuditorIsNotAskedForTheTransmitter() async {
+        let api = AirApi()
+        api.permissions = #"["audit"]"#
+        api.state = "TX_ACTIVE"
+        let station = await watching(api)
+        await station.watchAir()
+        XCTAssertFalse(station.air.live)
+        XCTAssertFalse(station.stopShown(on: nil))
+    }
+
     func testReadingSendsNothing() async {
         let api = AirApi()
         api.state = "ARMED_MUTED"

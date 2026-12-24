@@ -73,6 +73,7 @@ public final class StationController: ObservableObject {
     private var epoch = 0
     private var reading = false
     private var watching = false
+    private var watchingAir = false
 
     public init(api: StationApi, clock: @escaping () -> TimeInterval, expired: @escaping () -> Void) {
         self.api = api
@@ -102,6 +103,7 @@ public final class StationController: ObservableObject {
         alarms = []
         alarmsRead = false
         watching = false
+        watchingAir = false
         events = []
         programme = nil
         preview = []
@@ -197,6 +199,31 @@ public final class StationController: ObservableObject {
         watching = false
     }
 
+    /// Reads only the transmitter, so that the stop button can appear on any screen. A failure says nothing.
+    public func watchAir() async {
+        guard let at = access, at.signedIn, !watchingAir, !auditOnly else { return }
+        watchingAir = true
+        let mine = epoch
+        defer { if mine == epoch { watchingAir = false } }
+        if me == nil {
+            let who = await api.read(at.target, bearer: at.bearer, route: "/api/v1/me")
+            guard mine == epoch, case .ok(let envelope) = who else { return }
+            me = meOf(envelope.data)
+        }
+        guard me != nil, !auditOnly else { return }
+        let before = stops
+        let answered = await api.read(at.target, bearer: at.bearer, route: "/api/v1/system")
+        // A reading asked before a stop or an order must not undo what their answers say.
+        guard mine == epoch, before == stops, !sending, stopPhase != .requested, case .ok(let envelope) = answered else { return }
+        keepStation(envelope)
+    }
+
+    private func keepStation(_ envelope: Envelope) {
+        station = stationOf(envelope.data)
+        air = airOf(envelope.data["transmitter"], bootId: envelope.bootId)
+        stationAt = clock()
+    }
+
     private func keepAlarms(_ envelope: Envelope) {
         alarms = alarmsOf(envelope.data)
         alarmsRead = true
@@ -226,9 +253,7 @@ public final class StationController: ObservableObject {
             return
         }
         let alive = await get(at, mine, "/api/v1/system") {
-            station = stationOf($0.data)
-            air = airOf($0.data["transmitter"], bootId: $0.bootId)
-            stationAt = clock()
+            keepStation($0)
             // A reading that works again takes away the word that it did not.
             if notice == .unreachable || notice == .noNetwork { clearNotice() }
         }
@@ -291,8 +316,13 @@ public final class StationController: ObservableObject {
     /// How the last order to arm or to go on air goes: what this phone knows first, then what the server says.
     public var lastOrder: AirOrder? { sent ?? air.order }
 
-    /// True while there is, or may be, something to stop: the button then stays at hand on the other station pages.
+    /// True while there is, or may be, something to stop.
     public var stopShown: Bool { air.live || sending || sent?.phase == .unconfirmed }
+
+    /// Whether the stop button is on a screen (`topic` is nil outside the pages of the station): always on the broadcast
+    /// page, and on every other screen while there is something to stop. Outside the pages of the station only for who
+    /// may stop.
+    public func stopShown(on topic: StationTopic?) -> Bool { topic == .broadcast || (stopShown && (topic != nil || mayStop)) }
 
     /// True when there is a session to stop with. The server decides again on the request.
     public var mayStop: Bool { access?.signedIn == true && (me == nil || may(Permission.inhibit)) }
