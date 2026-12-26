@@ -11,8 +11,8 @@
     "iOS"
   ],
   "deployment_target": "iPhone and iPad",
-  "maturity": "scaffolding",
-  "evidence": "none",
+  "maturity": "functional",
+  "evidence": "simulator",
   "hardware_bound": false,
   "family": "Clients",
   "parent": "SYNWAVE-CORE",
