@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Project manifest: maturity `functional` and evidence `simulator`, shown by the README files and the banner. Tried with automated tests and simulation, not on real hardware.
+
 ### Added
 
 - DAB+ stations page: the meters show "no data" when the service gives no level or the reading has stopped arriving, never an old level as a live one, and the station being heard has its meters at the top of the page. The meters are drawn as in a studio, with a dBFS scale, green, amber and red zones, a smooth RMS bar and a held peak that falls, inside a panel for each station in the colours of the theme. Eight languages and tests. Not tried on a device.
